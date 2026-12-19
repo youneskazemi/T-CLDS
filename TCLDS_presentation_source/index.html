@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A click-controlled thesis defense on temporal social recommendation, grounded in the Shiraz University presentation template and source papers.">
+  <title>T-CLDS thesis defense</title>
+  <link rel="stylesheet" href="vendor/reveal.css">
+  <link rel="stylesheet" href="vendor/katex.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="reveal" id="presentation">
+    <div class="slides">
+      <section class="cover" data-title="T-CLDS thesis defense">
+        <img class="cover-art" src="assets/template/reference-slides/slide-01.png" alt="Original Shiraz University and Machine Learning Lab cover slide for T-CLDS">
+        <aside class="notes">Open with the original university title slide. Introduce the research question in one sentence: can a social recommender use the order and age of interactions while retaining CLDS's two-stage learning design? The music listener introduced next is fictional and used only to make the problem concrete.</aside>
+      </section>
+
+      <section class="agenda-slide" data-title="The route through the problem">
+        <h1>The route through the problem</h1>
+        <div class="agenda-layout">
+          <ol class="agenda-list">
+            <li class="fragment"><b>01</b><span>From listening history to ranked items</span></li>
+            <li class="fragment"><b>02</b><span>Why social graphs help—and mislead</span></li>
+            <li class="fragment"><b>03</b><span>What CLDS learns in two stages</span></li>
+            <li class="fragment"><b>04</b><span>Where time could enter the model</span></li>
+            <li class="fragment"><b>05</b><span>What the evidence can support</span></li>
+          </ol>
+          <img class="agenda-art" src="assets/template/image2.png" alt="Original presentation illustration of a person interacting with recommendations">
+        </div>
+        <aside class="notes">Use the original agenda as the visual reference: the presentation keeps its white Shiraz canvas, blue rules, red university mark and Arial typography. Explain that we will start with the user's experience, then build only the mathematics needed to understand the research choices. Each agenda item appears on a click.</aside>
+      </section>
+
+      <section data-title="A listener, two different years">
+        <h1>A listener, two different years</h1>
+        <p class="lead">Mina listens to folk music through winter, then discovers electronic music with friends in summer.</p>
+        <div class="story-stage">
+          <svg class="story-svg" viewBox="0 0 1100 390" role="img" aria-label="Illustrative timeline of Mina's changing music interactions">
+            <path class="timeline-path" d="M80 240 C230 220 270 250 410 230 S650 230 780 200 S930 140 1020 120" fill="none" stroke="#4F81BD" stroke-width="6" stroke-linecap="round"/>
+            <g class="fragment" transform="translate(150 218)"><circle r="52" fill="#dce7f3"/><text y="7" text-anchor="middle" class="svg-emoji">♫</text><text y="87" text-anchor="middle" class="svg-label">winter · folk</text></g>
+            <g class="fragment" transform="translate(430 228)"><circle r="52" fill="#e9e2f0"/><text y="7" text-anchor="middle" class="svg-emoji">♫</text><text y="87" text-anchor="middle" class="svg-label">spring · mixed</text></g>
+            <g class="fragment" transform="translate(745 202)"><circle r="52" fill="#fbe4d3"/><text y="7" text-anchor="middle" class="svg-emoji">♫</text><text y="87" text-anchor="middle" class="svg-label">summer · electronic</text></g>
+            <g class="fragment" transform="translate(1000 126)"><circle r="22" fill="#C0504D"/><text y="62" text-anchor="middle" class="svg-label">now</text></g>
+          </svg>
+          <div class="story-caption fragment"><strong>Same person.</strong> The evidence has a different age—and may have a different meaning.</div>
+        </div>
+        <aside class="notes">Mina is fictional. Ask the audience whether a playlist from two years ago should count as much as last week's listening. Reveal the winter, spring and summer events one at a time. The key distinction is not that old events become useless; it is that their relevance can change.</aside>
+      </section>
+
+      <section data-title="Recommendation is a ranking task">
+        <h1>Recommendation is a ranking task</h1>
+        <div class="two-col">
+          <div class="narrative">
+            <p class="lead">A model scores candidate items, then returns the items with the highest scores.</p>
+            <div class="math" data-display="true">s(u,i) = \mathbf{h}_u^\top \mathbf{q}_i</div>
+            <p class="fragment">The score is a preference estimate—not a probability unless the model is calibrated that way.</p>
+            <p class="fragment">The audience sees a short list; training sees many positive and unobserved pairs.</p>
+          </div>
+          <div class="rank-demo" aria-label="Illustrative ranked music recommendations">
+            <h2>Mina's candidate list</h2>
+            <ol><li class="fragment"><b>01</b> River in Reverse <span>0.82</span></li><li class="fragment"><b>02</b> Blue Circuit <span>0.76</span></li><li class="fragment"><b>03</b> Quiet Harbor <span>0.61</span></li></ol>
+            <small>Scores shown for explanation only</small>
+          </div>
+        </div>
+        <aside class="notes">Explain the output before the architecture: a ranked list. The inner product is a common scoring function for user and item embeddings. Reveal the expression, then the interpretation, then the distinction between ranking scores and calibrated probabilities. These example scores are illustrative, not experiment results.</aside>
+      </section>
+
+      <section data-title="Three sources of evidence">
+        <h1>Three sources of evidence</h1>
+        <div class="evidence-row">
+          <article class="evidence evidence-blue fragment"><span class="symbol">●—□</span><h2>Interactions</h2><p>What each user listened to, watched, or rated.</p></article>
+          <article class="evidence evidence-purple fragment"><span class="symbol">●—●</span><h2>Social ties</h2><p>Who trusts, follows, or is connected to whom.</p></article>
+          <article class="evidence evidence-green fragment"><span class="symbol">◷</span><h2>Time</h2><p>When evidence arrived and how old it is at a prediction cutoff.</p></article>
+        </div>
+        <p class="takeaway fragment">The thesis question is how to use time without losing the useful structure in the first two signals.</p>
+        <aside class="notes">Introduce the three types of evidence with the simplest possible language. The proposal's motivation is that CLDS models interactions and social links but does not make preference age an explicit modeling signal. The third column is the thesis direction, not a claim that the final temporal method has already been validated.</aside>
+      </section>
+
+      <section data-title="Why friends can help">
+        <h1>Why friends can help</h1>
+        <div class="two-col">
+          <div>
+            <p class="lead">A sparse history says little about a new listener.</p>
+            <p class="fragment">A trusted neighbor may reveal a useful path to an item.</p>
+            <label class="control-row fragment" for="social-cutoff">Shared-interest threshold <input id="social-cutoff" type="range" min="0" max="5" value="2"><output id="social-cutoff-value">2</output></label>
+            <p class="small-note">Illustrative graph. The slider changes which example ties are highlighted.</p>
+          </div>
+          <svg id="social-graph" class="graph-plot" viewBox="0 0 660 420" role="img" aria-label="Interactive illustrative social recommendation graph"></svg>
+        </div>
+        <aside class="notes">Mina has listened to only a few artists, so interactions alone provide limited evidence. Friends can expand the candidate pool. Move the threshold to show that social links differ in shared-item evidence. This toy graph demonstrates an idea; its edge weights are not dataset statistics.</aside>
+      </section>
+
+      <section data-title="A user–item graph makes interactions explicit">
+        <h1>A user–item graph makes interactions explicit</h1>
+        <div class="two-col graph-construction">
+          <div>
+            <p class="lead">Each observed interaction becomes an edge between a user node and an item node.</p>
+            <p class="fragment">Users and items stay as different node types.</p>
+            <p class="fragment">A missing edge means “not observed here,” not “disliked.”</p>
+            <button type="button" class="action-btn" id="add-interaction">Add one illustrative interaction</button>
+          </div>
+          <svg id="ui-graph" class="graph-plot" viewBox="0 0 660 430" role="img" aria-label="Interactive user-item bipartite graph"></svg>
+        </div>
+        <aside class="notes">The graph is bipartite: edges join users to items, not users to users. Click the button to add one example edge and see the evidence change. State clearly that unobserved pairs are not confirmed negatives. CLDS's processed interaction data is implicit: the graph is formed from observed interactions.</aside>
+      </section>
+
+      <section data-title="A graph neural network passes messages">
+        <h1>A graph neural network passes messages</h1>
+        <div class="two-col">
+          <div>
+            <p class="lead">A node updates its representation by combining messages from neighbors.</p>
+            <div class="math" data-display="true">\mathbf{h}^{(\ell+1)}_u = \sum_{v\in\mathcal{N}(u)} \alpha_{uv}\,\mathbf{h}^{(\ell)}_v</div>
+            <label class="control-row fragment" for="message-step">Propagation depth <input id="message-step" type="range" min="0" max="3" value="1"><output id="message-step-value">1</output></label>
+            <p class="fragment">More hops mix information from a wider neighborhood.</p>
+          </div>
+          <svg id="message-graph" class="graph-plot" viewBox="0 0 660 430" role="img" aria-label="Message passing demonstration on a small graph"></svg>
+        </div>
+        <aside class="notes">Start with one neighbor message and the aggregation equation. Move the propagation slider: at depth zero the user keeps the starting signal; each additional step exposes another neighborhood. This is a teaching diagram, not a literal rendering of every CLDS matrix operation.</aside>
+      </section>
+
+      <section data-title="History is not timeless">
+        <h1>History is not timeless</h1>
+        <div class="two-col">
+          <div class="narrative">
+            <p class="lead">A static graph treats all observed interactions as current evidence.</p>
+            <p class="fragment">Mina's older folk listening may still matter.</p>
+            <p class="fragment">Her recent electronic listening may better describe today's session.</p>
+            <p class="takeaway fragment">Time should adjust evidence, not erase identity.</p>
+          </div>
+          <div class="age-bands">
+            <div class="age-band fragment"><b>recent</b><span style="width:84%"></span><em>stronger short-term signal</em></div>
+            <div class="age-band fragment"><b>earlier</b><span style="width:48%"></span><em>persistent long-term signal</em></div>
+            <div class="age-band fragment"><b>very old</b><span style="width:22%"></span><em>lower weight, still observable</em></div>
+          </div>
+        </div>
+        <aside class="notes">Use the bars as a qualitative metaphor, not as model weights. A sensible temporal recommender should allow recent changes to matter while retaining stable long-term preferences. This is why a hard recent-over-old rule can be too strong.</aside>
+      </section>
+
+      <section class="agenda-slide section-divider" data-title="Research background">
+        <h1>Research background</h1>
+        <div class="agenda-layout"><ol class="agenda-list"><li class="active-agenda"><b>01</b><span>Introduction</span></li><li><b>02</b><span>Literature review</span></li><li><b>03</b><span>Proposed method</span></li><li><b>04</b><span>Results and evaluation</span></li><li><b>05</b><span>References</span></li></ol><img class="agenda-art" src="assets/template/image2.png" alt="Original agenda illustration from the presentation template"></div>
+        <aside class="notes">Transition from the listener's story to the research foundations. The section divider preserves the original table-of-contents treatment. The next few slides build the graph and learning concepts before describing CLDS.</aside>
+      </section>
+
+      <section data-title="Social recommendation research evolved in layers">
+        <h1>Social recommendation research evolved in layers</h1>
+        <svg class="research-timeline" viewBox="0 0 1300 340" role="img" aria-label="Selected milestones in graph-based social recommendation">
+          <path d="M90 170H1210" stroke="#4F81BD" stroke-width="5"/>
+          <g class="fragment" transform="translate(170 170)"><circle r="20" fill="#4F81BD"/><text y="-56" text-anchor="middle" class="svg-year">2019</text><text y="64" text-anchor="middle" class="svg-paper">DiffNet</text><text y="95" text-anchor="middle" class="svg-sub">multi-hop influence</text></g>
+          <g class="fragment" transform="translate(410 170)"><circle r="20" fill="#8064A2"/><text y="-56" text-anchor="middle" class="svg-year">2019</text><text y="64" text-anchor="middle" class="svg-paper">GraphRec</text><text y="95" text-anchor="middle" class="svg-sub">heterogeneous evidence</text></g>
+          <g class="fragment" transform="translate(660 170)"><circle r="20" fill="#9BBB59"/><text y="-56" text-anchor="middle" class="svg-year">2022</text><text y="64" text-anchor="middle" class="svg-paper">SocialLGN · SimGCL</text><text y="95" text-anchor="middle" class="svg-sub">efficient propagation · contrast</text></g>
+          <g class="fragment" transform="translate(960 170)"><circle r="20" fill="#C0504D"/><text y="-56" text-anchor="middle" class="svg-year">2024</text><text y="64" text-anchor="middle" class="svg-paper">CLDS</text><text y="95" text-anchor="middle" class="svg-sub">two-stage social recommendation</text></g>
+          <g class="fragment" transform="translate(1190 170)"><circle r="20" fill="#F79646"/><text y="-56" text-anchor="middle" class="svg-year">2026</text><text y="64" text-anchor="middle" class="svg-paper">KEAT · MARS</text><text y="95" text-anchor="middle" class="svg-sub">temporal modeling ideas</text></g>
+        </svg>
+        <p class="small-note">Selected papers only; KEAT and MARS are candidate sources, not social-recommendation benchmarks.</p>
+        <aside class="notes">Use this as a selective map, not a complete history. DiffNet and GraphRec are 2019 examples, SimGCL and SocialLGN represent later efficiency or contrastive directions, and CLDS is the 2024 baseline. KEAT and MARS are 2026 papers in the provided PDFs; their methods are studied on temporal graph tasks and sequential recommendation, respectively, and their transfer to CLDS is a proposal.</aside>
+      </section>
+
+      <section data-title="CLDS separates social and interaction evidence">
+        <h1>CLDS separates social and interaction evidence</h1>
+        <div class="clds-overview">
+          <div class="clds-input fragment"><strong>Trust graph</strong><small>users ↔ users</small></div><div class="flow-arrow fragment">→</div>
+          <div class="clds-stage fragment"><b>Stage 1</b><span>social preference pre-training</span><small>common-preference evidence</small></div><div class="flow-arrow fragment">⇢</div>
+          <div class="clds-stage fragment"><b>Stage 2</b><span>contrastive fine-tuning</span><small>social + user–item graphs</small></div><div class="flow-arrow fragment">→</div>
+          <div class="clds-output fragment"><strong>Rank</strong><small>user–item scores</small></div>
+        </div>
+        <div class="math fragment" data-display="true">\mathcal{L} = \alpha\,\mathcal{L}_{\mathrm{BPR}} + \mathcal{L}_{\mathrm{CL}}</div>
+        <p class="small-note">Original CLDS (Ma et al., 2024), not the proposed temporal extension.</p>
+        <aside class="notes">Name the two graphs and then the two stages. CLDS first learns from a social preference graph built using shared preference evidence, then fine-tunes with the social and user-item graph views and a contrastive term. The displayed objective follows Eq. 15 of the paper. Do not describe temporal weights as part of published CLDS.</aside>
+      </section>
+
+      <section data-title="Stage 1 builds a social preference graph">
+        <h1>Stage 1 builds a social preference graph</h1>
+        <div class="two-col">
+          <div>
+            <p class="lead">A trust edge is more useful when its endpoints share preference evidence.</p>
+            <div class="math" data-display="true">C_{uv} = \frac{|I_u\cap I_v|}{\sqrt{|I_u|\,|I_v|}}</div>
+            <p class="fragment">The weighted social graph supports pre-training with a ranking objective.</p>
+            <p class="small-note">Equation shown as the paper's shared-preference weighting, simplified notation.</p>
+          </div>
+          <svg class="arch-svg" viewBox="0 0 650 410" role="img" aria-label="CLDS stage one social graph pre-training">
+            <g class="fragment"><circle cx="110" cy="115" r="34" fill="#dce7f3"/><circle cx="280" cy="85" r="34" fill="#dce7f3"/><circle cx="220" cy="255" r="34" fill="#dce7f3"/><text x="110" y="121" text-anchor="middle">u</text><text x="280" y="91" text-anchor="middle">v</text><text x="220" y="261" text-anchor="middle">w</text><path d="M143 108L247 92M125 148L202 224M260 118L232 222" stroke="#4F81BD" stroke-width="4"/></g>
+            <g class="fragment"><rect x="385" y="55" width="205" height="70" rx="8" fill="#e7edf5" stroke="#1F497D"/><text x="488" y="97" text-anchor="middle">weighted social graph</text><path d="M315 86H380" stroke="#1F497D" stroke-width="3" marker-end="url(#arrow)"/><rect x="385" y="173" width="205" height="70" rx="8" fill="#f3f5f8" stroke="#4F81BD"/><text x="488" y="215" text-anchor="middle">social propagation</text><path d="M488 128V168" stroke="#1F497D" stroke-width="3" marker-end="url(#arrow)"/><rect x="385" y="292" width="205" height="65" rx="8" fill="#f8e9e7" stroke="#C0504D"/><text x="488" y="331" text-anchor="middle">BPR pre-training</text><path d="M488 246V287" stroke="#C0504D" stroke-width="3" marker-end="url(#arrow)"/></g>
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F497D"/></marker></defs>
+          </svg>
+        </div>
+        <aside class="notes">Explain the numerator as shared items and the denominator as a normalization for user activity. The paper's Eq. 6 expresses the social similarity used to form the preference graph; this slide uses equivalent compact notation for the teaching explanation. The pre-training objective is BPR, not a temporal loss.</aside>
+      </section>
+
+      <section data-title="Stage 2 fine-tunes two graph views">
+        <h1>Stage 2 fine-tunes two graph views</h1>
+        <div class="stage-flow">
+          <div class="stage-card fragment"><b>Pre-trained user state</b><span>from social preference graph</span></div>
+          <div class="flow-arrow fragment">→</div>
+          <div class="stage-card fragment"><b>Two noisy views</b><span>Gaussian perturbations on social representations</span></div>
+          <div class="flow-arrow fragment">→</div>
+          <div class="stage-card fragment"><b>Contrastive objective</b><span>encourage agreement across views</span></div>
+          <div class="flow-arrow fragment">+</div>
+          <div class="stage-card fragment"><b>BPR objective</b><span>retain item ranking signal</span></div>
+        </div>
+        <p class="takeaway fragment">The contrastive term is part of the published CLDS fine-tuning stage.</p>
+        <aside class="notes">Describe the transfer of pretrained user and item representations into fine-tuning. CLDS forms two perturbed social views and encourages their user representations to agree, while keeping BPR for recommendation. The exact perturbation and loss terms are in Eqs. 9–15 of the paper; this slide is a conceptual view.</aside>
+      </section>
+
+      <section data-title="Contrastive learning in one picture">
+        <h1>Contrastive learning in one picture</h1>
+        <div class="two-col">
+          <div>
+            <p class="lead">Two views of the same user should stay close in representation space.</p>
+            <label class="control-row" for="contrast-noise">View perturbation <input id="contrast-noise" type="range" min="0" max="100" value="32"><output id="contrast-noise-value">0.32</output></label>
+            <p class="fragment">The learning signal is about representation agreement, not a hand-written temporal target.</p>
+            <p class="small-note">Illustrative two-dimensional embedding; not trained CLDS embeddings.</p>
+          </div>
+          <svg id="contrast-plot" class="graph-plot" viewBox="0 0 660 430" role="img" aria-label="Interactive contrastive embedding visualization"></svg>
+        </div>
+        <aside class="notes">Use the two colors for two augmented views of a user's representation. Move the slider to vary the illustrative displacement. In CLDS, Gaussian noise creates perturbed social representations and self-contrastive learning aligns views. These plotted coordinates are explanatory only.</aside>
+      </section>
+
+      <section data-title="BPR learns a preference order">
+        <h1>BPR learns a preference order</h1>
+        <div class="two-col">
+          <div>
+            <p class="lead">For one user, score an observed positive item above a sampled unobserved item.</p>
+            <div class="math" data-display="true">\mathcal{L}_{\mathrm{BPR}} = -\log\sigma(s_{ui^+}-s_{ui^-})</div>
+            <label class="control-row fragment" for="bpr-margin">Score gap <input id="bpr-margin" type="range" min="-200" max="200" value="40"><output id="bpr-margin-value">0.40</output></label>
+            <p class="fragment">A larger positive gap lowers the pairwise loss.</p>
+          </div>
+          <div class="bpr-visual" aria-live="polite"><div><label>positive item</label><span class="score-track"><i id="positive-score"></i></span><b id="positive-value">0.70</b></div><div><label>unobserved item</label><span class="score-track"><i id="negative-score"></i></span><b id="negative-value">0.30</b></div><strong>Illustrative scores; not a learned model output</strong></div>
+        </div>
+        <aside class="notes">Read the equation as “make the positive score exceed the negative score.” Drag the slider through a negative and positive margin. The logistic pairwise loss is high when the ordering is wrong and lower when the positive item scores higher. The shown scores are constructed solely for explanation.</aside>
+      </section>
+
+      <section data-title="The thesis adds a clock to the question">
+        <h1>The thesis adds a clock to the question</h1>
+        <div class="research-question fragment"><span>Can cutoff-aware interaction evidence improve future top-K recommendation while preserving CLDS's social filtering and two-stage backbone?</span></div>
+        <div class="objective-list"><div class="fragment"><b>01</b><p>Represent preference age using timestamps where available.</p></div><div class="fragment"><b>02</b><p>Keep trust topology static unless trustworthy edge times exist.</p></div><div class="fragment"><b>03</b><p>Evaluate chronologically, with validation-only model selection.</p></div></div>
+        <p class="small-note">Research objectives from the proposal and subsequent dataset decisions; outcome is unproven.</p>
+        <aside class="notes">State the research question in one breath. The proposal seeks temporal weighting for user-item evidence, time-aware social preference evidence and a temporal ranking objective. Current data inspection changed the boundary: Ciao has interaction timestamps, but the selected compatible trust file is static. No temporal effectiveness claim has been established.</aside>
+      </section>
+
+      <section data-title="Ciao provides interaction time, not social-edge time">
+        <h1>Ciao provides interaction time, not social-edge time</h1>
+        <div class="data-facts">
+          <div class="fact fragment"><strong>284,086</strong><span>timestamped raw ratings</span></div><div class="fact fragment"><strong>7,375</strong><span>raw users</span></div><div class="fact fragment"><strong>2000–2011</strong><span>UTC date range</span></div>
+        </div>
+        <div class="data-line fragment"><span>Ratings</span><i></i><b>time available · Unix seconds · daily order supported</b></div>
+        <div class="data-line fragment"><span>Trust</span><i></i><b>static edges · no time in selected Ciao file</b></div>
+        <p class="small-note">Raw Ciao ratings and trust mapping verified in the project preprocessing audit. Timestamped trust variant belongs to Epinions, not this Ciao input.</p>
+        <aside class="notes">These are dataset facts, not model results. The official ratings readme confirms Unix-second timestamps; observations span 2000-05-30 to 2011-04-12 UTC, with timestamps at one daily time. The chosen Ciao trust file has no timestamp. Do not imply that social ties themselves can be aged from this input.</aside>
+      </section>
+
+      <section data-title="A chronological split changes the evaluation population">
+        <h1>A chronological split changes the evaluation population</h1>
+        <div class="split-figure">
+          <div class="splitbar"><span style="flex:85">train<br>241,513 raw</span><span style="flex:5">validation<br>14,160 raw</span><span style="flex:10">test<br>28,413 raw</span></div>
+          <div class="split-dates"><span>2000</span><span>train cutoff · 2009-07-20</span><span>validation cutoff · 2010-02-21</span><span>2011</span></div>
+        </div>
+        <div class="split-stats"><p class="fragment"><b>4,714</b> validation warm-start events</p><p class="fragment"><b>4,205</b> test warm-start events</p><p class="fragment"><b>14.80%</b> of raw test events remain model-ready</p></div>
+        <p class="small-note">Global 85/5/10 split; equal timestamps kept together; train-only ID maps. Trust snapshot is not time-qualified.</p>
+        <aside class="notes">Reveal the split fractions and then the model-ready population. Strict chronology protects against future interaction leakage, but the train-only entity map means most late Ciao events involve unseen users or items. These numbers justify separate warm-start coverage reporting and a careful interpretation of the evaluation population.</aside>
+      </section>
+
+      <section class="agenda-slide section-divider" data-title="Candidate temporal mechanisms">
+        <h1>Candidate temporal mechanisms</h1>
+        <div class="agenda-layout"><ol class="agenda-list"><li><b>01</b><span>Introduction</span></li><li><b>02</b><span>Literature review</span></li><li class="active-agenda"><b>03</b><span>Proposed method</span></li><li><b>04</b><span>Results and evaluation</span></li><li><b>05</b><span>References</span></li></ol><img class="agenda-art" src="assets/template/image2.png" alt="Original agenda illustration from the presentation template"></div>
+        <aside class="notes">Transition from data feasibility to method choices. Make the status boundary explicit: the current code contains an optional single-decay interaction weighting path. Multi-rate MARS and kernelized KEAT are source-derived candidate adaptations. Neither has a reported trained T-CLDS result here.</aside>
+      </section>
+
+      <section data-title="Time can enter at different points">
+        <h1>Time can enter at different points</h1>
+        <div class="mechanism-map">
+          <article class="mechanism fragment"><b>Before propagation</b><p>Weight interaction edges by age.</p><span class="status implemented">code path: single decay</span></article>
+          <article class="mechanism fragment"><b>Inside attention</b><p>Modulate edge-time features before attention.</p><span class="status proposed">KEAT-inspired adaptation</span></article>
+          <article class="mechanism fragment"><b>After sequence encoding</b><p>Aggregate short- and long-rate history summaries.</p><span class="status proposed">MARS-inspired adaptation</span></article>
+          <article class="mechanism fragment"><b>At the ranking objective</b><p>Change how recent and older positives contribute.</p><span class="status proposal">proposal idea; not implemented</span></article>
+        </div>
+        <p class="takeaway fragment">These are different interventions. Add one at a time and measure it.</p>
+        <aside class="notes">Compare the location of each intervention. The checked-in implementation offers one exponential decay option at the interaction-adjacency input. KEAT modifies edge features in a TGNN attention mechanism; MARS aggregates encoded sequential states; temporal BPR is in the thesis proposal. They should not be bundled together without a research design.</aside>
+      </section>
+
+      <section data-title="KEAT keeps node state and event time distinct">
+        <h1>KEAT keeps node state and event time distinct</h1>
+        <div class="two-col">
+          <div class="keat-signal">
+            <div class="signal-box node-signal fragment"><strong>Node state</strong><span>user / item representation</span><small>structural, slower-changing</small></div>
+            <div class="signal-plus fragment">+</div>
+            <div class="signal-box edge-signal fragment"><strong>Edge-time feature</strong><span>event attribute + elapsed time</span><small>localized, time-sensitive</small></div>
+          </div>
+          <div class="narrative"><p class="lead">KEAT applies a continuous-time kernel to the edge contribution before attention.</p><p class="fragment">Its paper evaluates temporal link prediction and node classification—not social recommendation.</p><p class="small-note">Waghmare et al., arXiv:2602.00596v1 (2026), supplied PDF.</p></div>
+        </div>
+        <aside class="notes">Introduce KEAT as a temporal graph neural network method, not as a recommender. Its central distinction is between node embeddings and event/edge-time features. The kernel scales the latter, leaving the node state path separate. The supplied PDF identifies itself as arXiv:2602.00596v1 and includes an AAAI copyright line; it does not state a full proceedings citation.</aside>
+      </section>
+
+      <section data-title="KEAT's kernel scales the edge term">
+        <h1>KEAT's kernel scales the edge term</h1>
+        <div class="two-col">
+          <div>
+            <p class="lead">The kernel decides how strongly an edge-time feature contributes at elapsed time Δt.</p>
+            <div class="math" data-display="true">f(\Delta t) = \psi(\Delta t)\odot e_{ij}</div>
+            <div class="math fragment" data-display="true">\alpha_{ij}=\operatorname{softmax}_j\!\left(\frac{(W_q h_i)^\top(W_k h_j+W_e f(\Delta t))}{\sqrt{d_k}}\right)</div>
+            <label class="control-row fragment" for="kernel-tau">Laplacian time scale τ <input id="kernel-tau" type="range" min="2" max="40" value="12"><output id="kernel-tau-value">12 days</output></label>
+          </div>
+          <canvas id="kernel-chart" aria-label="Interactive illustrative temporal kernel comparison"></canvas>
+        </div>
+        <p class="small-note">Kernel family: Laplacian exp(−|Δt|/τ), RBF exp(−Δt²/σ²), or learned MLP. Illustrative curves; not KEAT benchmark results.</p>
+        <aside class="notes">First show the edge scaling equation. Then reveal where the scaled edge feature enters the attention key and value path. Move τ: larger time scales retain influence longer. The curves are illustrative and follow the paper's kernel families; they are not results from the KEAT experiments or a T-CLDS run.</aside>
+      </section>
+
+      <section data-title="A Ciao trust edge has no verified event time">
+        <h1>A Ciao trust edge has no verified event time</h1>
+        <div class="two-col">
+          <div class="data-boundary"><div class="data-icon">●──●</div><b>Selected trust snapshot</b><span>topology only</span><small>no timestamp in the chosen Ciao file</small></div>
+          <div class="narrative"><p class="lead">A temporal social-attention weight needs a time signal on the social edge.</p><p class="fragment">Using interaction co-rating dates as a proxy would introduce a new definition and assumptions.</p><p class="fragment">A proxy must be labeled, justified, and compared with static trust.</p></div>
+        </div>
+        <p class="takeaway fragment">For these inputs, interaction age is verified; trust-edge age is not.</p>
+        <aside class="notes">This is a methodological boundary. The original Ciao trust file is static. One could define a proxy from when two users co-rated a common item, but that is not the time when they became friends, and could leak information if not cutoff carefully. No proxy is used in the current pipeline.</aside>
+      </section>
+
+      <section data-title="MARS adds a multi-rate memory after encoding">
+        <h1>MARS adds a multi-rate memory after encoding</h1>
+        <div class="mars-pipeline">
+          <div class="pipeline-node fragment"><b>History</b><span>items + timestamps</span></div><i class="pipeline-arrow fragment">→</i><div class="pipeline-node fragment"><b>Sequence encoder</b><span>hidden states h₁…hL</span></div><i class="pipeline-arrow fragment">→</i><div class="pipeline-node pipeline-highlight fragment"><b>K decay heads</b><span>short ↔ long rates</span></div><i class="pipeline-arrow fragment">→</i><div class="pipeline-node fragment"><b>Adaptive fusion</b><span>context gate + residual</span></div>
+        </div>
+        <p class="lead fragment">MARS aggregates recency signals over encoded histories without replacing the sequence encoder.</p>
+        <p class="small-note">Yu & Zhou, “MARS: Multi-rate Aggregation of Recency Signals…” arXiv:2606.03718v2 (2026).</p>
+        <aside class="notes">Trace the four blocks. MARS encodes the item sequence, then builds multiple normalized time-decay summaries and fuses them with the last hidden state. It is an encoder-agnostic sequential recommender module. The paper is an arXiv preprint in the supplied PDF and does not specify a conference or journal venue.</aside>
+      </section>
+
+      <section data-title="MARS compresses elapsed time, then normalizes weights">
+        <h1>MARS compresses elapsed time, then normalizes weights</h1>
+        <div class="two-col">
+          <div>
+            <div class="math" data-display="true">\widetilde{\Delta t}_i=\log\left(1+\frac{\Delta t_i}{\tau_0}\right)</div>
+            <div class="math fragment" data-display="true">w_{k,i}^{(u)}=\frac{e^{-\lambda_k(u)\widetilde{\Delta t}_i/\tau_k}m_i}{\sum_j e^{-\lambda_k(u)\widetilde{\Delta t}_j/\tau_k}m_j}</div>
+            <label class="control-row fragment" for="memory-rate">Long-rate scale <input id="memory-rate" type="range" min="2" max="80" value="28"><output id="memory-rate-value">28 days</output></label>
+          </div>
+          <canvas id="memory-chart" aria-label="Illustrative normalized multi-rate memory weights"></canvas>
+        </div>
+        <p class="small-note">τ₀ is one hour in MARS. Curves shown here are illustrative; implementation and values are not copied as a validated T-CLDS model.</p>
+        <aside class="notes">Explain the log transform: it compresses large time gaps before the heads apply exponential decay. Each user's recent state modulates the decay rate, and the mask excludes padding before normalization. Move the slider to change the illustrative long-rate scale. The displayed curves are a teaching simulation, not a result or an implementation claim.</aside>
+      </section>
+
+      <section data-title="Adaptive fusion chooses a useful memory mix">
+        <h1>Adaptive fusion chooses a useful memory mix</h1>
+        <div class="two-col">
+          <div><p class="lead">MARS learns a context-dependent gate over its multi-rate summaries.</p><div class="math" data-display="true">\mathbf{h}_u=\mathbf{h}_{last}+\sum_{k=1}^{K}\alpha_k\mathbf{Z}^{(u)}_k,\qquad \sum_k\alpha_k=1</div><label class="control-row fragment" for="context-slider">Current-session context <input id="context-slider" type="range" min="0" max="100" value="62"><output id="context-value">0.62</output></label><p class="fragment">The residual keeps the sequence encoder's last-position representation.</p></div>
+          <div class="fusion-view"><div class="fusion-row"><span>fast memory</span><i><b id="fast-weight" style="width:62%"></b></i><output id="fast-value">0.62</output></div><div class="fusion-row"><span>slow memory</span><i><b id="slow-weight" style="width:38%"></b></i><output id="slow-value">0.38</output></div><div class="fusion-result">context + weighted history summaries</div></div>
+        </div>
+        <p class="small-note">MARS uses a softmax gate and auxiliary diversity/balance terms; shown two-head gate is a simplified illustration.</p>
+        <aside class="notes">Move the context slider and show the two weights move in opposite directions while staying normalized. In the actual MARS paper, a context vector includes elapsed-time encoding, the last item embedding and last hidden state. The displayed two-rate example is simplified for explanation.</aside>
+      </section>
+
+      <section data-title="MARS and KEAT solve different parts of the problem">
+        <h1>MARS and KEAT solve different parts of the problem</h1>
+        <table class="comparison-table"><thead><tr><th>Method</th><th>Where time enters</th><th>Original task</th><th>Possible T-CLDS adaptation</th></tr></thead><tbody><tr class="fragment"><th>MARS</th><td>after sequence encoding</td><td>sequential item recommendation</td><td>history aggregation over user–item events</td></tr><tr class="fragment"><th>KEAT</th><td>edge feature before attention</td><td>temporal graph prediction/classification</td><td>time-kernel weighting if graph edge times exist</td></tr><tr class="fragment"><th>CLDS</th><td>static graph propagation</td><td>social recommendation</td><td>baseline backbone</td></tr></tbody></table>
+        <p class="takeaway fragment">They are alternatives at different model layers, not a ready-made combined model.</p>
+        <aside class="notes">Use the table to prevent a false synthesis. MARS applies recency aggregation over sequences; KEAT applies a kernel to edge-time features in graph attention; CLDS ranks items using social and interaction graphs. A T-CLDS design must select where time should enter and define the matching data and objective.</aside>
+      </section>
+
+      <section data-title="EAGLE offers a separate graph-level idea">
+        <h1>EAGLE offers a separate graph-level idea</h1>
+        <div class="two-col">
+          <div><p class="lead">EAGLE combines recent-neighbor signals with global temporal influence.</p><div class="eagle-parts"><div class="fragment"><b>Recent neighbors</b><span>local, time-aware signal</span></div><div class="fragment"><b>Temporal PPR</b><span>global structure signal</span></div><div class="fragment"><b>Hybrid score</b><span>validation-selected blend</span></div></div></div>
+          <svg class="eagle-graph" viewBox="0 0 620 400" role="img" aria-label="Conceptual recent-neighbor and global influence graph"><g stroke="#aab7c4" stroke-width="3"><path d="M110 100L250 75L360 160L510 85M110 100L170 250L360 160L470 300M250 75L470 300M170 250L360 160M360 160L510 85"/></g><g fill="#4F81BD"><circle cx="110" cy="100" r="22"/><circle cx="250" cy="75" r="22"/><circle cx="360" cy="160" r="28"/><circle cx="510" cy="85" r="22"/><circle cx="170" cy="250" r="22"/><circle cx="470" cy="300" r="22"/></g><g class="fragment" fill="#C0504D"><circle cx="250" cy="75" r="30"/><circle cx="470" cy="300" r="30"/></g><text x="305" y="355" text-anchor="middle" class="svg-label">temporal link prediction graph (paper task)</text></svg>
+        </div>
+        <p class="small-note">Li et al., PVLDB 18(10), 3396–3405 (2025), DOI 10.14778/3748191.3748203. Recommendation adaptation is not defined in that paper.</p>
+        <aside class="notes">EAGLE is an additional reference, not the current T-CLDS proposal. It combines recent-neighbor features and temporal Personalized PageRank for temporal link prediction. Its task is not top-K recommendation; an adaptation would need a new prediction target and ranking evaluation.</aside>
+      </section>
+
+      <section data-title="What is implemented—and what is not">
+        <h1>What is implemented—and what is not</h1>
+        <div class="status-columns">
+          <article><h2>Verified in the code</h2><p class="fragment">CLDS two-stage baseline with fixed graph propagation.</p><p class="fragment">Chronological Ciao preprocessing and validation-selected baseline run.</p><p class="fragment">Optional single exponential interaction decay path.</p></article>
+          <article><h2>Not validated as a temporal model</h2><p class="fragment">No trained single-decay result in the checked artifacts.</p><p class="fragment">No multi-rate MARS or KEAT integration.</p><p class="fragment">No temporal BPR or temporal contrastive objective.</p></article>
+        </div>
+        <p class="takeaway fragment">The available metrics below are from an unweighted chronological CLDS baseline.</p>
+        <aside class="notes">This slide corrects a status mismatch in the older PowerPoint notes. The checked-in code contains an optional single-decay interaction weighting mode, but the existing training configs use the unweighted baseline and no trained decay run is in the inspected artifacts. The current benchmark below is therefore baseline evidence, not a temporal-model result. KEAT, MARS, temporal BPR and temporal contrastive learning remain unimplemented here.</aside>
+      </section>
+
+      <section data-title="A cautious T-CLDS candidate">
+        <h1>A cautious T-CLDS candidate</h1>
+        <div class="architecture-candidate">
+          <div class="architecture-input fragment"><b>Timestamped user–item events</b><span>cutoff T</span></div><div class="architecture-arrow fragment">→</div><div class="architecture-time fragment"><b>Single-decay interaction weights</b><span>existing code option</span></div><div class="architecture-arrow fragment">→</div><div class="architecture-backbone fragment"><b>CLDS two-stage backbone</b><span>baseline components retained</span></div><div class="architecture-arrow fragment">→</div><div class="architecture-out fragment"><b>Future top-K</b><span>chronological evaluation</span></div>
+        </div>
+        <div class="proposed-layers fragment"><span>KEAT-style edge kernel: proposed, requires edge-time features</span><span>MARS-style memory: proposed, needs controlled adaptation</span><span>temporal BPR / contrastive loss: proposal, not implemented</span></div>
+        <p class="small-note">This is a research map, not a validated full architecture. The social graph remains static in the selected Ciao input.</p>
+        <aside class="notes">Show the narrow baseline-plus-one-change path first: timestamped interactions can create cutoff-dependent single-decay weights, while the CLDS backbone remains in place. The code path exists, but no temporal run is available. The orange candidate layers above are proposals only; they need data, precise objectives and ablations before implementation.</aside>
+      </section>
+
+      <section data-title="The evaluation asks whether future rankings improve">
+        <h1>The evaluation asks whether future rankings improve</h1>
+        <div class="protocol-steps"><div class="fragment"><b>1</b><span>Fit on events before cutoff T</span></div><div class="fragment"><b>2</b><span>Select settings on validation only</span></div><div class="fragment"><b>3</b><span>Freeze choices before test scoring</span></div><div class="fragment"><b>4</b><span>Compare matched seeds and user-level intervals</span></div></div>
+        <p class="lead fragment">Timestamp ties stay together. Training negatives come from training positives only.</p>
+        <p class="small-note">The current warm-start protocol evaluates the mapped candidate catalog; it does not cover cold-start users/items.</p>
+        <aside class="notes">Walk through the leakage controls. The 85/5/10 split groups equal timestamps, fits ID maps on training events, uses validation for checkpoint selection and evaluates test once after choices are frozen. The selected Ciao trust snapshot has no verified timestamp, so chronology applies to interactions, not the trust graph.</aside>
+      </section>
+
+      <section data-title="Precision, recall, and NDCG answer different questions">
+        <h1>Precision, recall, and NDCG answer different questions</h1>
+        <div class="metric-demo">
+          <div class="metric-items" id="metric-items" aria-label="Illustrative recommendation list"></div>
+          <label class="control-row" for="metric-k">Show top K <input id="metric-k" type="range" min="1" max="8" value="5"><output id="metric-k-value">5</output></label>
+          <div class="metric-results"><div><span>Precision@K</span><b id="precision-value"></b></div><div><span>Recall@K</span><b id="recall-value"></b></div><div><span>NDCG@K</span><b id="ndcg-value"></b></div></div>
+          <p class="small-note">Toy ranked list and relevant set are illustrative. Precision = hits/K; Recall = hits/relevant; NDCG discounts lower-ranked hits.</p>
+        </div>
+        <aside class="notes">Move K to change the evaluated prefix of the illustrative list. Precision measures the share of recommended items that are relevant; recall measures the share of relevant items retrieved; NDCG rewards placing relevant items near the top. The example uses a fixed toy relevant set and is not an experiment.</aside>
+      </section>
+
+      <section data-title="The available result is one CLDS baseline run">
+        <h1>The available result is one CLDS baseline run</h1>
+        <p class="result-caption">Chronological Ciao test · selected checkpoint epoch 2,130 · seed 2020 · 409 warm-start users · 83,352 candidates</p>
+        <div class="result-charts"><div><h2>Precision</h2><canvas id="result-precision" aria-label="Precision at 10 and 20 for one CLDS baseline run"></canvas></div><div><h2>Recall</h2><canvas id="result-recall" aria-label="Recall at 10 and 20 for one CLDS baseline run"></canvas></div><div><h2>NDCG</h2><canvas id="result-ndcg" aria-label="NDCG at 10 and 20 for one CLDS baseline run"></canvas></div></div>
+        <table class="result-table"><thead><tr><th>Metric</th><th>@10</th><th>@20</th></tr></thead><tbody><tr><th>Precision</th><td>0.005867971</td><td>0.005012225</td></tr><tr><th>Recall</th><td>0.008297713</td><td>0.019052688</td></tr><tr><th>NDCG</th><td>0.008694619</td><td>0.010834670</td></tr></tbody></table>
+        <p class="small-note">One run only; no uncertainty estimate, matched temporal comparison, or multi-seed result. This is not evidence that a temporal extension improves performance.</p>
+        <aside class="notes">Give the run context before discussing the numbers: a single unweighted CLDS chronological baseline run, selected by validation NDCG@10 at epoch 2,130, seed 2020, test on 409 warm-start users. Point to the table as the exact source of values. There is no multi-seed uncertainty estimate and no trained temporal comparison, so do not claim superiority or significance.</aside>
+      </section>
+
+      <section data-title="Ablations isolate the effect of time">
+        <h1>Ablations isolate the effect of time</h1>
+        <div class="ablation-ladder"><div class="fragment"><b>A</b><span>CLDS baseline</span></div><div class="fragment"><b>B</b><span>single exponential interaction decay</span></div><div class="fragment"><b>C</b><span>fixed multi-rate history aggregation</span></div><div class="fragment"><b>D</b><span>adaptive rate / fusion, only if justified</span></div></div>
+        <p class="lead fragment">Hold the split, candidate set, tuning budget, and seeds constant.</p>
+        <p class="small-note">B is an available code option without a reported trained result. C and D are proposed experiments.</p>
+        <aside class="notes">The ladder is a planned comparison, not a result table. Compare A and B first to measure single-decay weighting. Only add the multi-rate module if validation evidence justifies it. A and B must share the same data split, negative sampling, candidate set, training schedule and evaluation rules; use matched seeds and report user-level uncertainty.</aside>
+      </section>
+
+      <section data-title="What the current evidence cannot answer">
+        <h1>What the current evidence cannot answer</h1>
+        <div class="limits-grid"><div class="fragment"><b>Temporal effect</b><p>No trained temporal-decay result is available.</p></div><div class="fragment"><b>Cold start</b><p>The strict time split leaves many late events outside the warm-start model population.</p></div><div class="fragment"><b>Social change</b><p>Selected Ciao trust edges have no timestamps.</p></div><div class="fragment"><b>Generalization</b><p>One seed and one cutoff do not estimate variance or stability.</p></div></div>
+        <p class="takeaway fragment">These are limits on claims, not evidence that the proposed methods fail.</p>
+        <aside class="notes">Distinguish “unknown” from “negative result.” The current artifacts do not contain a trained temporal model, complete cold-start evaluation, timestamped selected trust edges, or multi-seed uncertainty. These limitations define the next experiments; they do not prove that temporal modeling is ineffective.</aside>
+      </section>
+
+      <section class="agenda-slide section-divider" data-title="Evidence and next steps">
+        <h1>Evidence and next steps</h1>
+        <div class="agenda-layout"><ol class="agenda-list"><li><b>01</b><span>Introduction</span></li><li><b>02</b><span>Literature review</span></li><li><b>03</b><span>Proposed method</span></li><li class="active-agenda"><b>04</b><span>Results and evaluation</span></li><li><b>05</b><span>References</span></li></ol><img class="agenda-art" src="assets/template/image2.png" alt="Original agenda illustration from the presentation template"></div>
+        <aside class="notes">Move from current evidence to the research plan. The key defensible contribution at this stage is the temporal recommendation question and a leakage-aware evaluation setup; a temporal performance gain has not been demonstrated.</aside>
+      </section>
+
+      <section data-title="A staged research roadmap">
+        <h1>A staged research roadmap</h1>
+        <svg class="roadmap" viewBox="0 0 1320 370" role="img" aria-label="Research roadmap from baseline to temporal validation">
+          <path d="M90 180H1220" stroke="#4F81BD" stroke-width="5"/>
+          <g class="fragment" transform="translate(140 180)"><circle r="28" fill="#4F81BD"/><text y="-58" text-anchor="middle" class="svg-year">1 · Freeze</text><text y="72" text-anchor="middle" class="svg-paper">baseline protocol</text></g>
+          <g class="fragment" transform="translate(410 180)"><circle r="28" fill="#4F81BD"/><text y="-58" text-anchor="middle" class="svg-year">2 · Compare</text><text y="72" text-anchor="middle" class="svg-paper">single decay vs static</text></g>
+          <g class="fragment" transform="translate(680 180)"><circle r="28" fill="#8064A2"/><text y="-58" text-anchor="middle" class="svg-year">3 · Select</text><text y="72" text-anchor="middle" class="svg-paper">validation-only search</text></g>
+          <g class="fragment" transform="translate(950 180)"><circle r="28" fill="#9BBB59"/><text y="-58" text-anchor="middle" class="svg-year">4 · Repeat</text><text y="72" text-anchor="middle" class="svg-paper">seeds and cutoffs</text></g>
+          <g class="fragment" transform="translate(1190 180)"><circle r="28" fill="#C0504D"/><text y="-58" text-anchor="middle" class="svg-year">5 · Extend</text><text y="72" text-anchor="middle" class="svg-paper">MARS / KEAT if evidence warrants</text></g>
+        </svg>
+        <p class="takeaway fragment">Add complexity only after the simpler temporal baseline earns it.</p>
+        <aside class="notes">Describe the plan as a sequence of evidence gates. First freeze and reproduce the static baseline, then run the implemented single-decay option under matched settings, then select parameters on validation. Repeated seeds and cutoffs estimate stability. MARS or KEAT adaptation comes only if the simpler comparison motivates it.</aside>
+      </section>
+
+      <section data-title="Contributions at this stage">
+        <h1>Contributions at this stage</h1>
+        <div class="contribution-list"><p class="fragment"><b>Problem formulation</b><span>connect preference drift to the CLDS social-recommendation setting.</span></p><p class="fragment"><b>Data boundary</b><span>verify which Ciao evidence is timestamped and quantify warm-start coverage.</span></p><p class="fragment"><b>Evaluation discipline</b><span>chronological, validation-selected, and explicit about unmeasured outcomes.</span></p></div>
+        <p class="small-note">These are thesis-work contributions supported by the checked materials; no temporal-model gain is claimed.</p>
+        <aside class="notes">Present the contributions as current research work: a defined temporal extension problem, verified timestamp availability and a chronological split analysis, plus a controlled evaluation plan. The final model contribution and effectiveness remain to be established through temporal experiments.</aside>
+      </section>
+
+      <section class="agenda-slide section-divider" data-title="References">
+        <h1>References</h1>
+        <div class="agenda-layout"><ol class="agenda-list"><li><b>01</b><span>Introduction</span></li><li><b>02</b><span>Literature review</span></li><li><b>03</b><span>Proposed method</span></li><li><b>04</b><span>Results and evaluation</span></li><li class="active-agenda"><b>05</b><span>References</span></li></ol><img class="agenda-art" src="assets/template/image2.png" alt="Original agenda illustration from the presentation template"></div>
+        <aside class="notes">Use the final section divider, then show the core sources. Full citations and the paper-to-slide mapping are included in the editable source project.</aside>
+      </section>
+
+      <section data-title="Core references">
+        <h1>Core references</h1>
+        <div class="reference-list">
+          <p class="fragment"><b>CLDS</b> Ma, G.-P. et al. (2024). “Robust social recommendation based on contrastive learning and dual-stage graph neural network.” <i>Neurocomputing</i>, 584, 127597. DOI: 10.1016/j.neucom.2024.127597.</p>
+          <p class="fragment"><b>KEAT</b> Waghmare, G. et al. (2026). “Kernelized Edge Attention: Addressing Semantic Attention Blurring in Temporal Graph Neural Networks.” arXiv:2602.00596v1.</p>
+          <p class="fragment"><b>MARS</b> Yu, Z. & Zhou, S. (2026). “MARS: Multi-rate Aggregation of Recency Signals for Sequential Recommendation across Sparse and Dense Regimes.” arXiv:2606.03718v2.</p>
+          <p class="fragment"><b>EAGLE</b> Li, H. et al. (2025). “When Speed meets Accuracy: an Efficient and Effective Graph Model for Temporal Link Prediction.” <i>PVLDB</i>, 18(10), 3396–3405. DOI: 10.14778/3748191.3748203.</p>
+          <p class="fragment"><b>BPR</b> Rendle, S. et al. (2009). “BPR: Bayesian Personalized Ranking from Implicit Feedback.” UAI, 452–461.</p>
+          <p class="fragment"><b>LightGCN</b> He, X. et al. (2020). “LightGCN: Simplifying and Powering Graph Convolution Network for Recommendation.” SIGIR, 639–648.</p>
+        </div>
+        <aside class="notes">The supplied KEAT and MARS PDFs identify arXiv preprint versions but do not state a conference or journal venue. Do not add a venue beyond the PDF evidence. The proposal's bibliography and the CLDS paper supply further background references; the source mapping file records the exact pages used.</aside>
+      </section>
+
+      <section data-title="Selected social recommendation sources">
+        <h1>Selected social recommendation sources</h1>
+        <div class="reference-list">
+          <p class="fragment"><b>DiffNet</b> Wu, L. et al. (2019). “A Neural Influence Diffusion Model for Social Recommendation.” <i>Proceedings of SIGIR</i>, 235–244.</p>
+          <p class="fragment"><b>GraphRec</b> Fan, W. et al. (2019). “Graph Neural Networks for Social Recommendation.” <i>Proceedings of The Web Conference</i>, 417–426.</p>
+          <p class="fragment"><b>GNN-SoR</b> Guo, Z. & Wang, H. (2020). “A Deep Graph Neural Network-Based Mechanism for Social Recommendations.” <i>IEEE Transactions on Industrial Informatics</i>, 17(4), 2776–2783.</p>
+          <p class="fragment"><b>SocialLGN</b> Liao, J. et al. (2022). “SocialLGN: Light Graph Convolution Network for Social Recommendation.” <i>Information Sciences</i>, 589, 595–607.</p>
+          <p class="fragment"><b>SimGCL</b> Yu, J. et al. (2022). “Are Graph Augmentations Necessary? Simple Graph Contrastive Learning for Recommendation.” <i>Proceedings of SIGIR</i>, 1294–1303.</p>
+          <p class="fragment"><b>Ciao timestamps</b> Tang, J. et al. Official rating timestamp schema: `rating_with_timestamp.mat`, Unix seconds. See source mapping and dataset audit for the verified README URL and split evidence.</p>
+        </div>
+        <aside class="notes">These references support the selected timeline milestones. The presentation's taxonomy is intentionally brief; it does not claim to survey the full social recommendation literature. Ciao dataset schema and timestamp interpretation were verified from its provider README and recorded in the thesis data audit.</aside>
+      </section>
+
+      <section class="closing" data-title="Questions and discussion">
+        <img class="closing-art" src="assets/template/reference-slides/slide-33.png" alt="Original Shiraz University closing slide">
+        <aside class="notes">Thank the audience and invite questions. If asked whether the temporal extension has improved recommendation, answer directly: the current available result is a single unweighted CLDS baseline run; a trained temporal comparison is still pending.</aside>
+      </section>
+    </div>
+  </div>
+
+  <div class="chrome" aria-label="Presentation controls">
+    <label class="slide-picker-label" for="slide-picker">Slide</label>
+    <select id="slide-picker" aria-label="Go to slide"></select>
+    <button type="button" id="notes-toggle" aria-pressed="false" title="Speaker notes (N)">Notes</button>
+    <button type="button" id="overview-toggle" title="Slide overview (O)">Overview</button>
+    <button type="button" id="replay-toggle" title="Replay slide (R)">Replay</button>
+    <button type="button" id="fullscreen-toggle" title="Fullscreen (F)">Fullscreen</button>
+  </div>
+  <aside id="speaker-notes" class="notes-panel" aria-live="polite" aria-label="Speaker notes" hidden></aside>
+  <div class="slide-counter" aria-live="polite"><span id="current-slide">1</span><span class="counter-slash">/</span><span id="total-slides">42</span></div>
+  <div class="progress-line" aria-hidden="true"><i id="progress-fill"></i></div>
+  <script src="vendor/reveal.js"></script>
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/d3.min.js"></script>
+  <script src="vendor/katex.min.js"></script>
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
