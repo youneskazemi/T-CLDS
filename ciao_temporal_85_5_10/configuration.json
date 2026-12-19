@@ -1,0 +1,38 @@
+{
+  "ratings_source": "F:\\Thesis\\CLDS-original\\data\\raw\\ciao\\rating_with_timestamp.mat",
+  "ratings_sha256": "488e9aa5f60e6a52a972795b6402f922fc0d9d273152f4d124a5c5bdefb86a71",
+  "ratings_variable": "rating",
+  "ratings_schema": [
+    "user_id",
+    "item_id",
+    "category_id",
+    "rating",
+    "helpfulness",
+    "timestamp"
+  ],
+  "timestamp_units": "Unix seconds (UTC)",
+  "trust_source": "F:\\Thesis\\CLDS-original\\data\\raw\\ciao\\trust.mat",
+  "trust_sha256": "97c8617b015a29e8a2d53dadec1279b575551c0a0949951e84affc0e598e7a1a",
+  "trust_variable": "trust",
+  "runtime": {
+    "python": "3.10.11",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "numpy": "1.26.0",
+    "scipy": "1.11.3"
+  },
+  "target_split_fractions": {
+    "train": 0.85,
+    "validation": 0.05,
+    "test": 0.1
+  },
+  "trust_schema": [
+    "source_user_id",
+    "trusted_user_id"
+  ],
+  "trust_policy": "static side information; repository trust.mat has no timestamps",
+  "split_policy": "global chronological 85%/5%/10% by event count; equal timestamps stay together",
+  "mapping_policy": "sorted raw IDs observed in training only; dense zero-based IDs",
+  "heldout_repeat_policy": "only first occurrence of a pair not seen in earlier splits is a model target; all later occurrences are retained in audit/repeat CSVs",
+  "heldout_unseen_policy": "events with a user or item absent from training mappings are retained in audit/unseen CSVs, not mapped into model splits",
+  "rating_semantics": "CLDS constructs an interaction row as one for every processed pair and ignores rating values; raw rating=0 records are therefore included in the implicit graph. Repeated CSR coordinates sum to multiplicity rather than being explicitly binarized."
+}

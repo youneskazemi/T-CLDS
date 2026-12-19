@@ -1,0 +1,15 @@
+{
+  "protocol": "global chronological 85%/5%/10% by event count; equal timestamps stay together",
+  "raw_event_count": 284086,
+  "train_event_count": 241513,
+  "validation_event_count": 14160,
+  "test_event_count": 28413,
+  "train_last_timestamp": 1248073200,
+  "train_last_timestamp_utc": "2009-07-20T07:00:00+00:00",
+  "validation_last_timestamp": 1266735600,
+  "validation_last_timestamp_utc": "2010-02-21T07:00:00+00:00",
+  "validation_first_timestamp": 1248159600,
+  "test_first_timestamp": 1266822000,
+  "unique_timestamp_count": 3965,
+  "tie_policy": "No timestamp value is divided across splits; choose group boundaries minimizing total absolute deviation from 85% and 90% cumulative event targets."
+}
