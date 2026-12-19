@@ -1,0 +1,109 @@
+{
+  "seed": 2020,
+  "device": "cuda",
+  "users": 7053,
+  "interaction_weight_mode": "none",
+  "interaction_half_life_days": null,
+  "test_evaluation": "deferred",
+  "items": 83352,
+  "train_interactions": 241513,
+  "training_candidate_items": 83352,
+  "cache_dir": "F:\\Thesis\\research-notes\\phase4a_benchmark_20261218\\cache\\ciao_temporal_85_5_10\\0579c7e2eefb68cc\\c55a5a51adb1",
+  "graph_build_or_load_seconds": 12.569878700000004,
+  "graph_storage_bytes": 5445784,
+  "negative_sampling_seconds": 11.732777299999952,
+  "steps_per_epoch": 118,
+  "full_data_updates": [
+    {
+      "epoch_branch": 0,
+      "step": 0,
+      "bpr_loss": 0.6777229309082031,
+      "total_loss": 6.8461480140686035,
+      "contrastive_active": false,
+      "step_seconds": 6.507069000000001,
+      "finite_gradient_tensors": 5,
+      "interaction_propagation_forward_seconds": 0.6190788000000111
+    },
+    {
+      "epoch_branch": 0,
+      "step": 1,
+      "bpr_loss": 0.6779434680938721,
+      "total_loss": 6.846370697021484,
+      "contrastive_active": false,
+      "step_seconds": 0.37546150000002854,
+      "finite_gradient_tensors": 5,
+      "interaction_propagation_forward_seconds": 0.054514600000061364
+    },
+    {
+      "epoch_branch": 200,
+      "step": 0,
+      "bpr_loss": 0.6889582872390747,
+      "total_loss": 7.551283836364746,
+      "contrastive_active": true,
+      "step_seconds": 1.221666300000038,
+      "finite_gradient_tensors": 9,
+      "interaction_propagation_forward_seconds": 0.051950499999975364
+    },
+    {
+      "epoch_branch": 200,
+      "step": 1,
+      "bpr_loss": 0.6890816688537598,
+      "total_loss": 7.551386833190918,
+      "contrastive_active": true,
+      "step_seconds": 0.5788782000000765,
+      "finite_gradient_tensors": 9,
+      "interaction_propagation_forward_seconds": 0.06004199999995308
+    }
+  ],
+  "batch_size": 2048,
+  "eval_batch_size": 100,
+  "graph_propagation_training": {
+    "first_order_seconds": 0.6145301000000245,
+    "higher_order_seconds": 0.17105579999997644,
+    "first_order_calls": 4,
+    "higher_order_calls": 8
+  },
+  "validation": {
+    "precision": [
+      0.0,
+      0.0
+    ],
+    "recall": [
+      0.0,
+      0.0
+    ],
+    "ndcg": [
+      0.0,
+      0.0
+    ],
+    "users": 478,
+    "candidates": 83352,
+    "split": "validation"
+  },
+  "test": null,
+  "evaluation_seconds": {
+    "validation": 6.342212700000005
+  },
+  "estimated_epoch_seconds": {
+    "stage_0": 56.03723430000332,
+    "stage_200": 80.04040490000898
+  },
+  "estimated_schedule_epochs": 500,
+  "estimated_max_schedule_hours": 9.837826923250933,
+  "cuda": {
+    "name": "NVIDIA GeForce GTX 1660 Ti",
+    "free_bytes_after_smoke": 4735369216,
+    "total_bytes": 6442123264,
+    "peak_allocated_bytes": 508791296,
+    "peak_reserved_bytes": 612368384
+  },
+  "environment": {
+    "python": "3.10.11",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.14.1",
+    "torch": "2.6.0+cu126",
+    "torch_cuda": "12.6"
+  },
+  "note": "Extrapolates the second measured update per stage, train sampling, and evaluation at the configured batch sizes. This is a local planning estimate for the maximum schedule without early stopping."
+}

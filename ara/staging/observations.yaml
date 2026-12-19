@@ -1,0 +1,41 @@
+observations:
+  - id: O01
+    timestamp: "2026-12-18T12:22"
+    provenance: ai-executed
+    content: "With half-life 30 days, float32 A @ degree(A) underflows for 10,772 item nodes and 12 users, making their D2 normalization factors zero."
+    context: "Training-only half-life comparison on the Phase 3 85/5/10 training split."
+    potential_type: observation
+    promoted: true
+    evidence: "research-notes/phase4a_temporal_weighting.md"
+  - id: O02
+    timestamp: "2026-12-18T12:22"
+    provenance: ai-executed
+    content: "The 365/730/1460-day event ESS fractions are 26.67%/52.53%/80.55%, compared with 2.06%/12.67% for 30/180 days."
+    context: "Half-life candidate severity analysis; no ranking experiment has been run."
+    potential_type: decision
+    promoted: true
+    evidence: "research-notes/phase4a_temporal_weighting.md"
+  - id: O03
+    timestamp: "2026-12-18T12:22"
+    provenance: ai-executed
+    content: "All three 64-dimensional local smoke batch sizes completed without OOM with about 485 MiB peak allocated CUDA memory."
+    context: "Approved short benchmark, two updates per stage, full Phase 3 training data."
+    potential_type: observation
+    promoted: true
+    evidence: "ara/evidence/tables/smoke_b2048.json; ara/evidence/tables/smoke_b4096.json; ara/evidence/tables/smoke_b8192.json"
+  - id: O04
+    timestamp: "2026-12-18T15:40"
+    provenance: user-provided-archive; ai-inspected
+    content: "On the shared Kaggle split and Tesla T4, FAST-CLDS best validation NDCG@10 was 0.0117053093 at epoch 420; the 365-day S1 run reached 0.0106154309 at epoch 260. Both defer test scoring."
+    context: "Interim fast-profile validation comparison; the 730-day and 1460-day runs were reported as still running, so no half-life was selected."
+    potential_type: observation
+    promoted: false
+    evidence: "ara/evidence/tables/kaggle_fast_validation_20261218.json"
+  - id: O05
+    timestamp: "2026-12-18T16:05"
+    provenance: user-provided-archive; ai-inspected
+    content: "Across the three fast temporal candidates on the common validation split, 365-day S1 had the highest NDCG@10 (0.0106154309), followed by 730-day S2 (0.0100813244) and 1460-day S3 (0.0087425463). FAST-CLDS control scored 0.0117053093."
+    context: "One seed per setting on a Tesla T4; all test evaluations were deferred. This is a fast-profile validation preference, not evidence of general improvement."
+    potential_type: decision
+    promoted: false
+    evidence: "ara/evidence/tables/kaggle_fast_candidate_comparison_20261218.json"

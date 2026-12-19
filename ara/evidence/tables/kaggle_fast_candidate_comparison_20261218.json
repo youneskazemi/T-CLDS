@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-18",
+  "provenance": "user-provided Kaggle result archives; inspected as ZIP data only, not executed",
+  "source_archives": [
+    "F:/Users/ParadoX/Downloads/fast_clds_chrono85.zip",
+    "F:/Users/ParadoX/Downloads/fast_tclds_s1.zip",
+    "F:/Users/ParadoX/Downloads/fast_tclds_s2.zip",
+    "F:/Users/ParadoX/Downloads/fast_tclds_s3.zip"
+  ],
+  "shared": {
+    "split_id": "0579c7e2eefb68cc",
+    "gpu": "Tesla T4",
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "batch_size": 4096,
+    "embedding_dimension": 64,
+    "layers": 3,
+    "seed": 2020,
+    "stage2_start_epoch": 200,
+    "test_evaluation": "deferred",
+    "peak_cuda_allocated_bytes": 515940864
+  },
+  "runs": [
+    {"name":"FAST-CLDS","mode":"none","half_life_days":null,"best_validation_epoch":420,"best_validation_ndcg_at_10":0.011705309340749636,"training_seconds_this_session":4662.534265091999,"curve_last_epoch":499,"test":null},
+    {"name":"S1","mode":"single_decay","half_life_days":365,"best_validation_epoch":260,"best_validation_ndcg_at_10":0.010615430864589902,"training_seconds_this_session":2936.804141988,"curve_last_epoch":360,"test":null},
+    {"name":"S2","mode":"single_decay","half_life_days":730,"best_validation_epoch":210,"best_validation_ndcg_at_10":0.010081324351899054,"training_seconds_this_session":2526.416501087,"curve_last_epoch":310,"test":null},
+    {"name":"S3","mode":"single_decay","half_life_days":1460,"best_validation_epoch":210,"best_validation_ndcg_at_10":0.008742546285311355,"training_seconds_this_session":2488.5150342819998,"curve_last_epoch":310,"test":null}
+  ],
+  "validation_ranking": ["FAST-CLDS", "S1-365d", "S2-730d", "S3-1460d"],
+  "decision": {
+    "scope": "fast-profile validation only; one seed",
+    "validation_preferred_temporal_candidate_days": 365,
+    "candidate_relative_differences_vs_s1": {"s2_730d_percent": -5.03, "s3_1460d_percent": -17.64},
+    "temporal_candidates_relative_differences_vs_control_percent": {"s1_365d": -9.31, "s2_730d": -13.87, "s3_1460d": -25.31},
+    "test_evaluation": "not performed; protocol permits one separate test evaluation on S1 best_validation.pt after validation selection",
+    "limitations": ["single run per setting; no uncertainty estimate", "fast-profile ranking only; not directly comparable to full profile", "no general improvement claim established"]
+  }
+}

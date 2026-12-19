@@ -1,0 +1,22 @@
+{
+  "mode": "chrono",
+  "training_profile": "fast",
+  "epochs": 499,
+  "batch_size": 4096,
+  "eval_batch_size": 100,
+  "recdim": 64,
+  "layers": 3,
+  "lr": 0.001,
+  "decay": 0.0001,
+  "seed": 2020,
+  "device": "auto",
+  "eval_interval": 10,
+  "checkpoint_interval": 10,
+  "patience": 10,
+  "min_finetune_epochs": 100,
+  "stage2_start_epoch": 200,
+  "interaction_weight_mode": "none",
+  "interaction_half_life_days": null,
+  "test_evaluation": false,
+  "contrastive_label_mode": "aligned"
+}

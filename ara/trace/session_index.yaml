@@ -1,0 +1,3 @@
+sessions:
+  - id: "2026-12-18_001"
+    summary: "Implemented Phase 4A weighting, analyzed five half-lives, ran approved short GPU smokes, and revised the fast candidate configs."

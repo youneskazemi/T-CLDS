@@ -1,0 +1,61 @@
+session:
+  id: "2026-12-18_001"
+  timestamp: "2026-12-18T12:22"
+  summary: "Implemented Phase 4A weighting, analyzed five half-lives, ran the user-approved short local GPU benchmark, and revised the recommended fast configurations."
+
+events_logged:
+  - type: experiment
+    id: N02
+    provenance: ai-executed
+    summary: "Calculated training-only weight distributions, ESS, weighted degrees, and normalization effects for 30/180/365/730/1460 days."
+  - type: decision
+    id: N03
+    provenance: ai-suggested
+    summary: "Recommend 365/730/1460-day strong/moderate/gentle validation candidates; no winner selected."
+  - type: decision
+    id: N04
+    provenance: user
+    summary: "Approved only three short full-data GPU smokes with two updates per stage and stop-on-OOM."
+  - type: experiment
+    id: N05
+    provenance: ai-executed
+    summary: "All 2048/4096/8192 batch smokes at dimension 64 completed without OOM; max-schedule estimates are smoke extrapolations."
+  - type: decision
+    id: N06
+    provenance: ai-suggested
+    summary: "Keep dimension 64 and batch 4096 in the initial fast profile pending a Kaggle T4 timing check."
+
+ai_actions:
+  - action: "Implemented Phase 4A single-decay graph weighting, validation-only selection, deferred test evaluation, resume metadata checks, and validation curves."
+    provenance: ai-executed
+    files_changed:
+      - "T-CLDS/dataloader.py"
+      - "T-CLDS/train.py"
+      - "T-CLDS/smoke.py"
+      - "T-CLDS/evaluate_checkpoint.py"
+      - "T-CLDS/tests/test_phase4a.py"
+  - action: "Created full and fast experiment configs and updated Kaggle notebook, README, Kaggle guide, and research notes."
+    provenance: ai-executed
+    files_changed:
+      - "T-CLDS/configs/"
+      - "T-CLDS/notebooks/phase3_baseline_kaggle.ipynb"
+      - "T-CLDS/README.md"
+      - "T-CLDS/KAGGLE_UPLOAD.md"
+      - "research-notes/phase4a_temporal_weighting.md"
+      - "research-notes/PROGRESS.md"
+  - action: "Ran the ten-test Phase 4A suite and compiled notebook code cells; prepared a separate Kaggle code archive."
+    provenance: ai-executed
+    files_changed:
+      - "T-CLDS/tests/test_phase4a.py"
+      - "kaggle_upload_phase4a_final_20261218/tclds_phase4a_code_release3.zip"
+
+claims_touched: []
+
+open_threads:
+  - "Run FAST-CLDS and 365/730/1460-day candidates on Kaggle; select only by validation NDCG@10."
+  - "Evaluate test once only for the selected half-life."
+  - "Do not start Phase 4B until separately requested."
+
+ai_suggestions_pending:
+  - "Keep dimension 64 and batch 4096 for the initial fast screening profile; validate runtime on Kaggle T4."
+  - "Use 365/730/1460 days as strong/moderate/gentle candidates; validation results must choose the winner."

@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-18",
+  "provenance": "user-provided Kaggle result archives; inspected as ZIP data only, not executed",
+  "source_archives": [
+    "F:/Users/ParadoX/Downloads/fast_clds_chrono85.zip",
+    "F:/Users/ParadoX/Downloads/fast_tclds_s1.zip"
+  ],
+  "shared": {
+    "split_id": "0579c7e2eefb68cc",
+    "gpu": "Tesla T4",
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "batch_size": 4096,
+    "embedding_dimension": 64,
+    "layers": 3,
+    "seed": 2020,
+    "stage2_start_epoch": 200,
+    "test_evaluation": "deferred"
+  },
+  "runs": [
+    {
+      "name": "FAST-CLDS",
+      "interaction_weight_mode": "none",
+      "half_life_days": null,
+      "best_validation_epoch": 420,
+      "best_validation_ndcg_at_10": 0.011705309340749636,
+      "training_seconds_this_session": 4662.534265091999,
+      "peak_cuda_allocated_bytes": 515940864,
+      "test": null,
+      "curve_last_epoch": 499
+    },
+    {
+      "name": "T-CLDS S1",
+      "interaction_weight_mode": "single_decay",
+      "half_life_days": 365,
+      "best_validation_epoch": 260,
+      "best_validation_ndcg_at_10": 0.010615430864589902,
+      "training_seconds_this_session": 2936.804141988,
+      "peak_cuda_allocated_bytes": 515940864,
+      "test": null,
+      "curve_last_epoch": 360
+    }
+  ],
+  "comparison": {
+    "s1_absolute_ndcg_at_10_difference_from_fast_clds": -0.0010898784761597343,
+    "s1_relative_ndcg_at_10_difference_from_fast_clds": -0.0931229309916037,
+    "interpretation": "Interim single-run validation comparison only; not a half-life selection. The 730-day and 1460-day candidates were still running when recorded."
+  },
+  "fast_clds_kaggle_batch_benchmark_estimates": [
+    {"batch_size": 2048, "max_schedule_hours_est": 1.7639656243325985, "peak_cuda_allocated_bytes": 508869632},
+    {"batch_size": 4096, "max_schedule_hours_est": 1.3099371620204692, "peak_cuda_allocated_bytes": 508918784},
+    {"batch_size": 8192, "max_schedule_hours_est": 1.088523393050239, "peak_cuda_allocated_bytes": 509017088}
+  ]
+}

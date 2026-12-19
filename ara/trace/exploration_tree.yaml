@@ -1,0 +1,75 @@
+tree:
+  - id: N01
+    type: question
+    title: "How strongly should a single temporal half-life downweight old Ciao interactions?"
+    provenance: user
+    timestamp: "2026-12-18T12:22"
+    description: >
+      Estimate training-only weight distributions and normalization effects before choosing
+      validation candidates; never tune against test.
+    children:
+      - id: N02
+        type: experiment
+        title: "Analyze five training-only half-lives and float32 normalization"
+        provenance: ai-executed
+        timestamp: "2026-12-18T12:22"
+        result: >
+          Across 241,513 training rows, ESS fractions for 30/180/365/730/1460 days were
+          2.06%, 12.67%, 26.67%, 52.53%, and 80.55%. The 30-day graph has zero D2 factors
+          for 10,772 item nodes and 12 users in loader-equivalent float32 calculations.
+        evidence:
+          - "research-notes/phase4a_temporal_weighting.md"
+        children:
+          - id: N03
+            type: decision
+            title: "Recommend 365, 730, and 1460 days for the initial screen"
+            provenance: ai-suggested
+            timestamp: "2026-12-18T12:22"
+            choice: >
+              Use 365/730/1460 days as strong/moderate/gentle validation probes; keep 30/180
+              as diagnostics and select no winner before validation experiments.
+            alternatives:
+              - "Use 30/180/365 days, although 30-day float32 normalization underflows and 180-day event weights are highly concentrated near zero."
+              - "Use only long half-lives, reducing coverage of strong decay."
+            evidence: >
+              The event ESS rises to 26.67%, 52.53%, and 80.55%; all candidate weights exceed
+              0.001 and the normalized graph remains finite at the tested float32 calculations.
+      - id: N04
+        type: decision
+        title: "Authorize bounded local smoke benchmarks"
+        provenance: user
+        timestamp: "2026-12-18T12:22"
+        choice: >
+          Run only three full-data local smoke diagnostics on GTX 1660 Ti at batch sizes
+          2048/4096/8192, with two updates per stage, monitor memory, stop on OOM, and do not
+          launch full local training.
+        alternatives:
+          - "Run the batch benchmark on Kaggle only."
+        evidence: "User approval in the 2026-12-18 session."
+        children:
+          - id: N05
+            type: experiment
+            title: "Benchmark 64-dimensional fast profile batch sizes"
+            provenance: ai-executed
+            timestamp: "2026-12-18T12:22"
+            result: >
+              All three smokes completed without OOM. Peak allocated memory was about 485 MiB.
+              The estimated maximum 500-update schedule was 9.84/3.17/2.23 hours at batches
+              2048/4096/8192; these are noisy smoke extrapolations, not measured full runs.
+            evidence:
+              - "ara/evidence/tables/smoke_b2048.json"
+              - "ara/evidence/tables/smoke_b4096.json"
+              - "ara/evidence/tables/smoke_b8192.json"
+            children:
+              - id: N06
+                type: decision
+                title: "Keep 64 dimensions and batch 4096 for initial fast screening"
+                provenance: ai-suggested
+                timestamp: "2026-12-18T12:22"
+                choice: >
+                  Keep the baseline-matched dimension 64. Use batch 4096 as a conservative
+                  initial profile; verify timing on Kaggle T4 before running the schedule.
+                alternatives:
+                  - "Use dimension 32 for shorter screening, at the cost of representativeness."
+                  - "Use batch 8192 for the lowest local smoke-based schedule estimate."
+                evidence: "research-notes/phase4a_temporal_weighting.md, approved benchmark table"

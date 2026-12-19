@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "T-CLDS: Temporal Contrastive Learning Dual-Stage Graph for Social Recommendation"
+message: "If you use this codebase, chronological splits, or experimental configurations in your research, please cite this repository."
+type: software
+authors:
+  - family-names: Kazemi
+    given-names: Younes
+    email: youneskazemi9798@gmail.com
+license: MIT
+repository-code: "https://github.com/youneskazemi/T-CLDS"
+version: "0.1.0"
+date-released: "2026-12-19"
+keywords:
+  - social-recommendation
+  - temporal-graph-neural-networks
+  - contrastive-learning
+  - recommender-systems
+  - pytorch
+  - reproducibility

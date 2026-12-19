@@ -1,0 +1,19 @@
+{
+  "mode": "chrono",
+  "epochs": 10000,
+  "batch_size": 2048,
+  "eval_batch_size": 100,
+  "recdim": 64,
+  "layers": 3,
+  "lr": 0.001,
+  "decay": 0.0001,
+  "seed": 2020,
+  "device": "auto",
+  "eval_interval": 10,
+  "checkpoint_interval": 10,
+  "patience": 30,
+  "stage2_start_epoch": 2000,
+  "interaction_weight_mode": "single_decay",
+  "interaction_half_life_days": 30,
+  "test_evaluation": false
+}

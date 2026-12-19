@@ -1,0 +1,49 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node dependencies
+node_modules/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+
+# Upstream reference repo (unmodified clone of mgf9505/CLDS-master)
+CLDS-original/
+
+# Generated ML caches, checkpoints, and run artifacts
+**/cache/
+T-CLDS/outputs/
+T-CLDS/runs/
+T-CLDS/checkpoints/
+*.npz
+*.pt
+*.pth
+*.ckpt
+
+# Downloaded experiment analysis bundles (heavy checkpoints, caches, zips)
+analysis_phase4b_*/
+
+# Temporary Kaggle upload staging directories
+kaggle_upload_*/
+
+# Third-party copyrighted papers
+papers/
+Robustsocial*.pdf
+
+# Local AI agent tooling and index metadata
+.agents/
+.claude/
+graphify-out/
+CLAUDE.md
+skills-lock.json
