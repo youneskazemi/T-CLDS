@@ -216,8 +216,8 @@ Settings: `dim=64`, `layers=3`, `batch_size=4096`, `stage2_start_epoch=200`, `ep
 | `T-CLDS-E` (365d) | `fast_tclds_e.json` | aligned | 250 | `0.0109600` | +0.20% | Completed |
 | `T-CLDS-M` (multi-scale) | `fast_tclds_m.json` | aligned | 230 | `0.0096005` | −12.23% | Completed |
 | **`T-CLDS-MR` ($\alpha=0.5$)** | `fast_tclds_mr.json` | **aligned** | 210 | **`0.0115913`** | **+5.97%** | Completed |
-| `T-CLDS-MR-SP` ($\beta=1.0$) | `fast_tclds_mr_sp.json` | aligned | — | — | — | Implemented & tested; pending run |
-| `T-CLDS-MR-SR` ($\beta=0.5$) | `fast_tclds_mr_sr.json` | aligned | — | — | — | Implemented & tested; pending run |
+| `T-CLDS-MR-SP` ($\beta=1.0$) | `fast_tclds_mr_sp.json` | aligned | 380 | **`0.0127038`** | **+16.14%** (+9.60% vs. MR) | Completed |
+| `T-CLDS-MR-SR` ($\beta=0.5$) | `fast_tclds_mr_sr.json` | aligned | 380 | `0.0124168` | +13.52% (+7.12% vs. MR) | Completed |
 
 ### Table 2: Full-Profile Chronological Baseline Reference (`clds_chrono85.json`)
 

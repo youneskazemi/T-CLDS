@@ -131,3 +131,38 @@ Hardware/environment: NVIDIA GeForce GTX 1660 Ti (6 GiB), Python `3.10.11`, PyTo
 2. **Static Ciao trust limitation:** Ciao's `trust.mat` has no friendship-creation or social-event timestamps. Historical availability at `T_train` cannot be verified. No social timestamps were fabricated; `h_uv = 1.0` for all edges.
 3. **Cross-platform float32 tolerance:** Cached social graphs built on Windows (Python 3.10 / SciPy 1.14.1) match the Linux Kaggle archive (Python 3.13) identically in sparsity/indices and within `max_rel = 3.07e-7` (below the `1e-6` threshold). Local `disabled` and `beta0` graphs match each other bitwise.
 4. **Single-seed screening scope:** Both upcoming Kaggle runs use seed `2020` on the fast profile. Any claim of improvement requires paired multi-seed replication and full-profile evaluation before one-shot test scoring.
+
+
+## 9. Kaggle validation screening results (SP and SR completed)
+
+Both Phase 5 runs executed on Kaggle Tesla T4 GPUs (Python `3.13.16`, PyTorch `2.11.0+cu130`, CUDA `13.0`, NumPy `2.1.3`, pandas `2.3.3`, SciPy `1.16.3`) with identical split (`0579c7e2eefb68cc`), seed (`2020`), fast profile (`batch_size=4096`, `recdim=64`, `layers=3`, `stage2_start_epoch=200`, `eval_interval=10`, `patience=10`, `min_finetune_epochs=100`), frozen `T-CLDS-MR` interaction weighting, aligned contrastive supervision, and deferred test evaluation (`test=null`).
+
+- **Archives inspected (read-only):**
+  - `C:\Users\ParadoX\Downloads\fast_tclds_mr_sp_artifacts.zip` (`105,442,090` B, `22` entries)
+  - `C:\Users\ParadoX\Downloads\fast_tclds_mr_sr_artifacts.zip` (`105,644,455` B, `22` entries)
+- **Cached graph verification on Kaggle (matching local `verify_phase5.py`):**
+  - `SP`: `social1.npz` `nnz = 13,284` (`float64`), `social2.npz` `nnz = 6,148` (`float64`), `interaction.npz` `nnz = 480,312` (`float32`).
+  - `SR`: `social1.npz` `nnz = 18,736` (`float64`), `social2.npz` `nnz = 39,013` (`float64`), `interaction.npz` `nnz = 480,312` (`float32`).
+
+### Validation comparison (fast profile, aligned supervision, seed 2020)
+
+| Model | `social_weighting` / `beta` | Best Ep (Stop Ep) | Runtime | Peak CUDA | Val NDCG@10 | Val NDCG@20 | Val Rec@10 | Val Prec@10 | Delta vs. `CLDS-E` | Delta vs. `T-CLDS-MR` |
+| :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `CLDS-E` (primary baseline) | disabled / `0.0` | 370 | 4,082.8 s | 516.6 MB | `0.0109381` | — | — | — | `0.00%` | — |
+| `T-CLDS-MR` (matched control) | disabled / `0.0` | 210 (310) | 2,528.7 s | 516.6 MB | `0.0115913` | `0.0134494` | `0.014243` | `0.006904` | `+5.97%` | `0.00%` |
+| **`T-CLDS-MR-SR`** | residual / `0.5` | **380 (480)** | 4,466.3 s | 516.6 MB | **`0.0124168`** | `0.0136451` | **`0.012965`** | **`0.008577`** | **`+13.52%`** | **`+7.12%`** |
+| **`T-CLDS-MR-SP`** | pure / `1.0` | **380 (480)** | 4,128.2 s | 516.3 MB | **`0.0127038`** | **`0.0141395`** | `0.011080` | `0.008159` | **`+16.14%`** | **`+9.60%`** |
+
+### Isolated `beta` contrast (`SR - SP`)
+
+- **Validation NDCG@10:** `0.0124168444 - 0.0127037882 = -0.0002869438` (**`-2.26%`** relative to `SP`).
+- **Validation NDCG@20:** `0.0136451 - 0.0141395` (`SP` higher).
+- **Validation Recall@10 / Precision@10:** `0.012965 / 0.008577` (`SR`) vs. `0.011080 / 0.008159` (`SP`) (`SR` higher on both).
+- **Stage 2 contrastive-loss dynamics (`comp_cl`):** `SP` kept `comp_cl` near `0.6931` at epoch `210` and declined gradually to `0.5988` at epoch `480`, whereas `SR` dropped rapidly to `0.5138` at epoch `210` and reached `0.5065` at epoch `480`. Both `SP` and `SR` continued improving up to epoch `380` before stopping at `480`, unlike `MR` (peaked at `210`, stopped at `310`).
+
+### Interpretive caveats
+
+1. Both `SP` and `SR` exceed `T-CLDS-MR` on validation NDCG@10 (`+9.60%` and `+7.12%`, respectively), with pure pruning (`SP`, `beta=1.0`) achieving the highest NDCG@10 and NDCG@20 despite keeping only `6,148` Stage 2 edges (`15.8%` of MR).
+2. Comparison of `SP` or `SR` against `T-CLDS-MR` measures **combined preference-overlap and recency weighting**, not an isolated temporal effect. A static binary-cosine ablation (`g = 1`) is required to separate overlap filtering from temporal recency.
+3. Only the **`SR - SP`** contrast isolates `beta`.
+4. These are single-seed (`2020`) fast-profile validation-only results; paired multi-seed replication, full-profile matched baselines (including full-profile `CLDS-E`), and one-shot test evaluation on the final selected model remain pending.
