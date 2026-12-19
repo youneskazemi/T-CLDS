@@ -1,0 +1,255 @@
+{
+  "source": "https://web3.cse.msu.edu/~tangjili/trust.html",
+  "official_readme": "https://www.cse.msu.edu/~tangjili/datasetcode/README_rating_timestamp.txt",
+  "official_timestamp_schema": "The provider README specifies seconds since 1970-01-01 00:00:00.",
+  "raw_shape": [
+    284086,
+    6
+  ],
+  "raw_dtype": "int32",
+  "trust_shape": [
+    57544,
+    2
+  ],
+  "trust_dtype": "uint16",
+  "overall": {
+    "raw_interactions": 284086,
+    "raw_users": 7375,
+    "raw_items": 105114,
+    "raw_item_id_min_max": [
+      1,
+      106797
+    ],
+    "raw_repeated_pair_groups": 1252,
+    "raw_duplicate_pair_excess_events": 1436,
+    "raw_rating_distribution": {
+      "0": 34,
+      "1": 11049,
+      "2": 14317,
+      "3": 31294,
+      "4": 88499,
+      "5": 138893
+    },
+    "zero_rating_only_user_item_pairs": 31,
+    "zero_rating_pairs_mixed_with_other_ratings": 3,
+    "raw_invalid_timestamps": 0,
+    "raw_timestamp_quantiles": {
+      "count": 284086,
+      "min": 959670000,
+      "p01": 963817200.0,
+      "p25": 1005721200.0,
+      "median": 1105858800.0,
+      "p75": 1205391600.0,
+      "p99": 1299654000.0,
+      "max": 1302591600,
+      "min_utc": "2000-05-30T07:00:00+00:00",
+      "max_utc": "2011-04-12T07:00:00+00:00"
+    },
+    "raw_unique_timestamp_values": 3965,
+    "raw_timestamps_shared_by_multiple_events_excess": 280121,
+    "raw_trust_edges": 57544,
+    "raw_trust_unique_endpoints": 2342,
+    "raw_trust_users_covered_by_ratings": 2342,
+    "clds_processed_interactions": 284086,
+    "clds_train_rows": 227268,
+    "clds_test_rows": 56818,
+    "clds_processed_trust_edges": 57544,
+    "clds_processed_train_test_cross_split_user_item_pairs": 410,
+    "raw_mapping_to_clds_exact": true,
+    "trust_mapping_to_clds_exact": true,
+    "trust_edges_in_temporal_trust_file": 32262,
+    "trust_edges_unmapped_by_training_users": 25282
+  },
+  "split_boundaries": {
+    "protocol": "global chronological 80/10/10 by event count; equal timestamps stay together",
+    "raw_event_count": 284086,
+    "train_event_count": 227247,
+    "validation_event_count": 28426,
+    "test_event_count": 28413,
+    "train_last_timestamp": 1226559600,
+    "train_last_timestamp_utc": "2008-11-13T07:00:00+00:00",
+    "validation_last_timestamp": 1266735600,
+    "validation_last_timestamp_utc": "2010-02-21T07:00:00+00:00",
+    "validation_first_timestamp": 1226646000,
+    "test_first_timestamp": 1266822000,
+    "unique_timestamp_count": 3965,
+    "tie_policy": "No timestamp value is divided across splits; choose group boundaries minimizing total absolute deviation from 80% and 90% cumulative event targets."
+  },
+  "generated_model_splits": {
+    "train": {
+      "rows": 227247,
+      "min_timestamp": 959670000,
+      "max_timestamp": 1226559600,
+      "min_utc": "2000-05-30T07:00:00+00:00",
+      "max_utc": "2008-11-13T07:00:00+00:00",
+      "timestamp_quantiles": {
+        "count": 227247,
+        "min": 959670000,
+        "p01": 963558000.0,
+        "p25": 994057200.0,
+        "median": 1069657200.0,
+        "p75": 1146639600.0,
+        "p99": 1222326000.0,
+        "max": 1226559600,
+        "min_utc": "2000-05-30T07:00:00+00:00",
+        "max_utc": "2008-11-13T07:00:00+00:00"
+      },
+      "user_history_events": {
+        "entities": 6868,
+        "event_mean": 33.08779848573093,
+        "event_median": 17.0,
+        "event_p95": 108.0,
+        "event_max": 971
+      },
+      "user_history_unique_items": {
+        "users": 6868,
+        "median": 17.0,
+        "p95": 107.0,
+        "max": 944
+      },
+      "item_history_events": {
+        "entities": 77322,
+        "event_mean": 2.9389695041514705,
+        "event_median": 1.0,
+        "event_p95": 9.0,
+        "event_max": 939
+      },
+      "distinct_user_item_pairs": 225914
+    },
+    "validation": {
+      "rows": 7205,
+      "min_timestamp": 1226646000,
+      "max_timestamp": 1266735600,
+      "min_utc": "2008-11-14T07:00:00+00:00",
+      "max_utc": "2010-02-21T07:00:00+00:00",
+      "timestamp_quantiles": {
+        "count": 7205,
+        "min": 1226646000,
+        "p01": 1226818800.0,
+        "p25": 1234335600.0,
+        "median": 1242198000.0,
+        "p75": 1253170800.0,
+        "p99": 1266300144.0,
+        "max": 1266735600,
+        "min_utc": "2008-11-14T07:00:00+00:00",
+        "max_utc": "2010-02-21T07:00:00+00:00"
+      },
+      "user_history_events": {
+        "entities": 674,
+        "event_mean": 10.689910979228486,
+        "event_median": 3.0,
+        "event_p95": 42.35000000000002,
+        "event_max": 248
+      },
+      "user_history_unique_items": {
+        "users": 674,
+        "median": 3.0,
+        "p95": 42.35000000000002,
+        "max": 248
+      },
+      "item_history_events": {
+        "entities": 5199,
+        "event_mean": 1.385843431429121,
+        "event_median": 1,
+        "event_p95": 3.0,
+        "event_max": 15
+      },
+      "distinct_user_item_pairs": 7205
+    },
+    "test": {
+      "rows": 2835,
+      "min_timestamp": 1266822000,
+      "max_timestamp": 1302591600,
+      "min_utc": "2010-02-22T07:00:00+00:00",
+      "max_utc": "2011-04-12T07:00:00+00:00",
+      "timestamp_quantiles": {
+        "count": 2835,
+        "min": 1266822000,
+        "p01": 1266994800.0,
+        "p25": 1273302000.0,
+        "median": 1281078000.0,
+        "p75": 1291446000.0,
+        "p99": 1302332400.0,
+        "max": 1302591600,
+        "min_utc": "2010-02-22T07:00:00+00:00",
+        "max_utc": "2011-04-12T07:00:00+00:00"
+      },
+      "user_history_events": {
+        "entities": 321,
+        "event_mean": 8.83177570093458,
+        "event_median": 3,
+        "event_p95": 33.0,
+        "event_max": 180
+      },
+      "user_history_unique_items": {
+        "users": 321,
+        "median": 3,
+        "p95": 33.0,
+        "max": 180
+      },
+      "item_history_events": {
+        "entities": 2462,
+        "event_mean": 1.1515028432168968,
+        "event_median": 1.0,
+        "event_p95": 2.0,
+        "event_max": 7
+      },
+      "distinct_user_item_pairs": 2835
+    }
+  },
+  "unseen_heldout": {
+    "validation": {
+      "events": 21198,
+      "unique_unseen_users": 309,
+      "unique_unseen_items": 12847
+    },
+    "test": {
+      "events": 25552,
+      "unique_unseen_users": 376,
+      "unique_unseen_items": 16632
+    }
+  },
+  "repeat_events_excluded_from_evaluation": {
+    "validation_events": 23,
+    "test_events": 26,
+    "validation_reasons": {
+      "seen_in_earlier_split": 19,
+      "duplicate_pair_within_split": 4
+    },
+    "test_reasons": {
+      "seen_in_earlier_split": 23,
+      "duplicate_pair_within_split": 3
+    }
+  },
+  "eligible_split_duplicate_event_rows": {
+    "train_duplicate_event_rows": 1333,
+    "validation_duplicate_event_rows": 0,
+    "test_duplicate_event_rows": 0
+  },
+  "eligible_split_pair_overlaps": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "trust_graph_coverage": {
+    "raw_unique_endpoints": 2342,
+    "endpoints_available_in_training_mapping": 1946,
+    "endpoint_coverage_fraction": 0.8309137489325363,
+    "raw_edges": 57544,
+    "mapped_edges": 32262,
+    "unmapped_edges": 25282,
+    "edge_coverage_fraction": 0.5606492423189212
+  },
+  "validation_checks": {
+    "all_raw_events_assigned_once_to_chronological_base_split": true,
+    "whole_equal_timestamp_groups_stay_in_one_split": true,
+    "each_model_split_is_chronologically_ordered": true,
+    "train_before_validation_before_test": true,
+    "heldout_user_item_pairs_do_not_overlap_any_earlier_split": true,
+    "all_model_split_ids_are_valid_training_mapping_ids": true,
+    "all_trust_ids_are_valid_training_user_ids": true,
+    "all_events_preserved_in_model_splits_or_explicit_audit_files": true,
+    "raw_to_original_clds_interaction_mapping_exact": true,
+    "raw_to_original_clds_trust_mapping_exact": true
+  }
+}
