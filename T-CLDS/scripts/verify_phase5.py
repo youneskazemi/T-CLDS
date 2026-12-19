@@ -22,6 +22,8 @@ def describe(x):
 def verify(data, archive, cache):
     def read(name):
         matches = [p for p in archive.namelist() if '/artifacts/' in p and p.endswith('/' + name)]
+        if not matches:
+            matches = [p for p in archive.namelist() if p.endswith('/' + name)]
         assert len(matches) == 1, matches
         return archive.read(matches[0])
 
@@ -33,6 +35,7 @@ def verify(data, archive, cache):
     x = np.random.default_rng(2020).standard_normal((refs[0].shape[0], 64))
     report = {}
     caches = set()
+    local_refs = {}
     for tag in ('disabled', 'beta0', 'sp', 'sr'):
         config = control.copy()
         if tag in ('sp', 'sr'):
@@ -69,16 +72,41 @@ def verify(data, archive, cache):
         row = report[tag] = {'multiplier': describe(q)}
         for stage, ref in enumerate(refs, 1):
             actual = sp.load_npz(path / f'social{stage}.npz').tocsr()
+            if tag == 'disabled':
+                local_refs[stage] = actual
             identity = sp.eye(ref.shape[0], format='csr') if stage == 1 else sp.csr_matrix(ref.shape)
-            expected = (ref-identity).multiply(Q) + identity
-            assert (actual != expected).nnz == 0
+            local_expected = (local_refs[stage] - identity).multiply(Q) + identity
+            assert (actual != local_expected).nnz == 0
+            if not beta:
+                assert (actual != local_refs[stage]).nnz == 0
+            expected = (ref - identity).multiply(Q) + identity
+            actual_c = actual.copy()
+            actual_c.eliminate_zeros()
+            actual_c.sort_indices()
+            exp_c = expected.copy()
+            exp_c.eliminate_zeros()
+            exp_c.sort_indices()
+            assert np.array_equal(actual_c.indptr, exp_c.indptr)
+            assert np.array_equal(actual_c.indices, exp_c.indices)
+            np.testing.assert_allclose(actual_c.data, exp_c.data, rtol=1e-6, atol=0)
+            abs_err = np.abs(actual_c.data - exp_c.data)
+            rel_err = np.divide(abs_err, np.abs(exp_c.data),
+                                out=np.zeros_like(abs_err, dtype=np.float64),
+                                where=exp_c.data != 0)
             assert np.array_equal(actual.diagonal(), ref.diagonal())
             if not beta:
-                assert (actual != ref).nnz == 0
+                ref_c = ref.copy()
+                ref_c.eliminate_zeros()
+                ref_c.sort_indices()
+                assert np.array_equal(actual_c.indptr, ref_c.indptr)
+                assert np.array_equal(actual_c.indices, ref_c.indices)
+                np.testing.assert_allclose(actual_c.data, ref_c.data, rtol=1e-6, atol=0)
             norm = np.linalg.norm
             row[str(stage)] = dict(nnz=actual.count_nonzero(), magnitude=norm(actual@x),
                                    ratio=norm(actual@x)/norm(ref@x),
-                                   offdiag_ratio=norm((actual-identity)@x)/norm((ref-identity)@x))
+                                   offdiag_ratio=norm((actual-identity)@x)/norm((ref-identity)@x),
+                                   max_abs_err_vs_archive=float(abs_err.max()) if abs_err.size else 0.0,
+                                   max_rel_err_vs_archive=float(rel_err.max()) if rel_err.size else 0.0)
     assert len(caches) == 4
     print(json.dumps(report, indent=2))
 

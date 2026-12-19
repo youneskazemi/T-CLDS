@@ -443,7 +443,7 @@ class SocialGraphDataset:
                 sim_net = csr_matrix((np.asarray(values, dtype=np.float32),
                                       (self.friendNet.user.astype(int), self.friendNet.friend.astype(int))),
                                      shape=(self.n_user, self.n_user))
-                norm_adj = (norm_adj.multiply(sim_net) + sp.eye(self.n_user)).tocsr()
+                norm_adj = (self._weight_social(norm_adj.multiply(sim_net)) + sp.eye(self.n_user)).tocsr()
                 sp.save_npz(cache, norm_adj)
             self.socialGraph1 = _sparse_tensor(norm_adj).to(self.device)
         return self.socialGraph1
@@ -458,7 +458,7 @@ class SocialGraphDataset:
                 d_inv = np.power(degree, -0.5)
                 d_inv[np.isinf(d_inv)] = 0.
                 d_mat = sp.diags(d_inv)
-                norm_adj = (d_mat @ self.socialNet @ d_mat).tocsr()
+                norm_adj = self._weight_social((d_mat @ self.socialNet @ d_mat).tocsr())
                 sp.save_npz(cache, norm_adj)
             self.socialGraph2 = _sparse_tensor(norm_adj).to(self.device)
         return self.socialGraph2
