@@ -47,6 +47,7 @@ T-CLDS/
 ├── ciao_temporal_85_5_10/        # Primary global chronological 85/5/10 dataset + audits
 ├── ciao_temporal/                # Provisional 80/10/10 chronological split + audits
 ├── research-notes/               # Append-only progress log & phase design/analysis reports
+├── phase9b_l40s_release/upload/   # University L40S deployment candidate (separate source/data archives)
 ├── ara/                          # Structured research artifact (claims, tables, trace)
 ├── TCLDS_presentation_source/    # Interactive presentation source (node_modules excluded)
 ├── REPRODUCIBILITY.md            # Environments, determinism, leakage guarantees, warnings
@@ -169,6 +170,12 @@ python evaluate_checkpoint.py \
 ### 6. Kaggle GPU workflow
 
 See [`T-CLDS/KAGGLE_UPLOAD.md`](T-CLDS/KAGGLE_UPLOAD.md) and [`T-CLDS/notebooks/phase3_baseline_kaggle.ipynb`](T-CLDS/notebooks/phase3_baseline_kaggle.ipynb) for smoke-first execution, artifact bundling, and session resume on Kaggle Tesla T4 GPUs.
+
+### 7. University L40S deployment candidate
+
+The locally verified, separated deployment upload is [`phase9b_l40s_release/upload/`](phase9b_l40s_release/upload/). It contains `source.zip`, separate Ciao and Epinions dataset archives, and `SHA256SUMS`. See its `START_HERE.md` and `OPERATIONS.md` for the gated VPN/SSH workflow, hardware preflight, benchmark and recovery procedures. The package is a deployment candidate; L40S/Linux compatibility and runtime remain unverified until the university server is available. The queue is single-GPU and approval-bound. Do not start a manifest or test evaluation without separate approval.
+
+Current seed-2020 Epinions and Ciao values are fast-profile validation results only; they are not final test results. Phase 8E multi-seed Epinions runs remain postponed due to Kaggle quota constraints. The frozen architecture and configuration remain unchanged.
 
 ---
 
